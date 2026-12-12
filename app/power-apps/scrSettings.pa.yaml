@@ -1,0 +1,353 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrSettings:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+    Children:
+      - lblSetHeader:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =20
+            Text: ="Triage settings"
+            Width: =500
+            X: =40
+            Y: =8
+      - btnSetBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 120, 212, 1)
+            BorderThickness: =1
+            Color: =RGBA(0, 120, 212, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =34
+            OnSelect: =Navigate(scrPipeline, ScreenTransition.None)
+            Size: =11
+            Text: ="Back to pipeline"
+            Width: =206
+            X: =1120
+            Y: =10
+      - lblSetNoAccess:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(168, 0, 0, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =30
+            Size: =12
+            Text: ="Only the System Administrator can open this screen."
+            Visible: =varRole <> "System Administrator"
+            Width: =900
+            X: =40
+            Y: =60
+      - lblSetIntro:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(96, 94, 92, 1)
+            Height: =24
+            Size: =10
+            Text: ="Change the triage weights, priority thresholds and benefit categories. New triage calculations use the saved values. Scores already saved keep their values."
+            Visible: =varRole = "System Administrator"
+            Width: =1286
+            X: =40
+            Y: =50
+      - lblSetWeightsHead:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: ="Criterion weights (0 to 100)"
+            Visible: =varRole = "System Administrator"
+            Width: =500
+            X: =40
+            Y: =86
+      - lblWSA:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            Height: =30
+            Size: =10
+            Text: ="Strategic alignment"
+            Visible: =varRole = "System Administrator"
+            Width: =280
+            X: =40
+            Y: =114
+      - txtWSA:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Strategic alignment weight"
+            Default: =Text(varCfg.WeightSA)
+            Format: =TextFormat.Number
+            Height: =30
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =100
+            X: =330
+            Y: =114
+      - lblWBP:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            Height: =30
+            Size: =10
+            Text: ="Benefit potential"
+            Visible: =varRole = "System Administrator"
+            Width: =280
+            X: =40
+            Y: =150
+      - txtWBP:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Benefit potential weight"
+            Default: =Text(varCfg.WeightBP)
+            Format: =TextFormat.Number
+            Height: =30
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =100
+            X: =330
+            Y: =150
+      - lblWSV:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            Height: =30
+            Size: =10
+            Text: ="Speed to value"
+            Visible: =varRole = "System Administrator"
+            Width: =280
+            X: =40
+            Y: =186
+      - txtWSV:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Speed to value weight"
+            Default: =Text(varCfg.WeightSV)
+            Format: =TextFormat.Number
+            Height: =30
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =100
+            X: =330
+            Y: =186
+      - lblWCX:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            Height: =30
+            Size: =10
+            Text: ="Complexity (inverted)"
+            Visible: =varRole = "System Administrator"
+            Width: =280
+            X: =40
+            Y: =222
+      - txtWCX:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Complexity (inverted) weight"
+            Default: =Text(varCfg.WeightCX)
+            Format: =TextFormat.Number
+            Height: =30
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =100
+            X: =330
+            Y: =222
+      - lblWRR:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            Height: =30
+            Size: =10
+            Text: ="Resource requirement (inverted)"
+            Visible: =varRole = "System Administrator"
+            Width: =280
+            X: =40
+            Y: =258
+      - txtWRR:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Resource requirement (inverted) weight"
+            Default: =Text(varCfg.WeightRR)
+            Format: =TextFormat.Number
+            Height: =30
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =100
+            X: =330
+            Y: =258
+      - lblWTotal:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(96, 94, 92, 1)
+            Height: =22
+            Size: =9
+            Text: |-
+              ="Total weight: " & (Value(txtWSA.Text) + Value(txtWBP.Text) + Value(txtWSV.Text) + Value(txtWCX.Text) + Value(txtWRR.Text)) & "  (does not need to be 100, the score is scaled to 0 to 100)"
+            Visible: =varRole = "System Administrator"
+            Width: =700
+            X: =40
+            Y: =294
+      - lblSetThreshHead:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: ="Priority thresholds (0 to 100)"
+            Visible: =varRole = "System Administrator"
+            Width: =500
+            X: =40
+            Y: =330
+      - lblHighThr:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            Height: =30
+            Size: =10
+            Text: ="High priority from"
+            Visible: =varRole = "System Administrator"
+            Width: =280
+            X: =40
+            Y: =358
+      - txtHighThr:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="High priority from"
+            Default: =Text(varCfg.HighThreshold)
+            Format: =TextFormat.Number
+            Height: =30
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =100
+            X: =330
+            Y: =358
+      - lblMediumThr:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            Height: =30
+            Size: =10
+            Text: ="Medium priority from"
+            Visible: =varRole = "System Administrator"
+            Width: =280
+            X: =40
+            Y: =394
+      - txtMediumThr:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Medium priority from"
+            Default: =Text(varCfg.MediumThreshold)
+            Format: =TextFormat.Number
+            Height: =30
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =100
+            X: =330
+            Y: =394
+      - lblSetCatHead:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(50, 49, 48, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: ="Benefit categories (one per line)"
+            Visible: =varRole = "System Administrator"
+            Width: =500
+            X: =520
+            Y: =86
+      - txtCategories:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Benefit categories, one per line"
+            Default: =Substitute(varCfg.Categories, "|", Char(10))
+            Height: =210
+            Mode: =TextMode.MultiLine
+            Size: =10
+            Visible: =varRole = "System Administrator"
+            Width: =360
+            X: =520
+            Y: =114
+      - btnSaveSettings:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =If(
+                  IsBlank(txtWSA.Text) || Value(txtWSA.Text) < 0 || Value(txtWSA.Text) > 100 || IsBlank(txtWBP.Text) || Value(txtWBP.Text) < 0 || Value(txtWBP.Text) > 100 || IsBlank(txtWSV.Text) || Value(txtWSV.Text) < 0 || Value(txtWSV.Text) > 100 || IsBlank(txtWCX.Text) || Value(txtWCX.Text) < 0 || Value(txtWCX.Text) > 100 || IsBlank(txtWRR.Text) || Value(txtWRR.Text) < 0 || Value(txtWRR.Text) > 100 || (Value(txtWSA.Text) + Value(txtWBP.Text) + Value(txtWSV.Text) + Value(txtWCX.Text) + Value(txtWRR.Text)) <= 0 || IsBlank(txtHighThr.Text) || IsBlank(txtMediumThr.Text) || Value(txtHighThr.Text) > 100 || Value(txtMediumThr.Text) < 0 || Value(txtMediumThr.Text) >= Value(txtHighThr.Text) || IsBlank(Concat(Filter(ForAll(Split(txtCategories.Text, Char(10)), {c: Trim(Value)}), !IsBlank(c)), c, "|")),
+                  Set(varCfgErr, true),
+                  Set(varCfg, Patch(Triage_Settings, First(Triage_Settings), {WeightSA: Value(txtWSA.Text), WeightBP: Value(txtWBP.Text), WeightSV: Value(txtWSV.Text), WeightCX: Value(txtWCX.Text), WeightRR: Value(txtWRR.Text), HighThreshold: Value(txtHighThr.Text), MediumThreshold: Value(txtMediumThr.Text), Categories: Concat(Filter(ForAll(Split(txtCategories.Text, Char(10)), {c: Trim(Value)}), !IsBlank(c)), c, "|")}));
+                  Collect(Request_History, {RequestID: "SETTINGS", At: Now(), By: User().FullName, What: "Triage settings changed"});
+                  Set(varCfgErr, false);
+                  Set(varCfgSaved, "Saved by " & User().FullName & " at " & Text(Now(), "d mmm yyyy hh:mm"))
+              )
+            Size: =11
+            Text: ="Save settings"
+            Visible: =varRole = "System Administrator"
+            Width: =200
+            X: =40
+            Y: =440
+      - btnResetSettings:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 120, 212, 1)
+            BorderThickness: =1
+            Color: =RGBA(0, 120, 212, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            OnSelect: |-
+              =Set(varCfg, Patch(Triage_Settings, First(Triage_Settings), {WeightSA: 30, WeightBP: 25, WeightSV: 15, WeightCX: 15, WeightRR: 15, HighThreshold: 75, MediumThreshold: 50, Categories: "Efficiency|Financial|Service|Risk Reduction|Data|Strategic"})); Reset(txtWSA); Reset(txtWBP); Reset(txtWSV); Reset(txtWCX); Reset(txtWRR); Reset(txtHighThr); Reset(txtMediumThr); Reset(txtCategories); Set(varCfgErr, false); Set(varCfgSaved, "Defaults restored (PID weights 30/25/15/15/15, High 75, Medium 50)")
+            Size: =11
+            Text: ="Restore defaults"
+            Visible: =varRole = "System Administrator"
+            Width: =200
+            X: =256
+            Y: =440
+      - lblCfgErr:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(168, 0, 0, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            Live: =Live.Assertive
+            Size: =9
+            Text: |-
+              ="Check the values: weights 0 to 100 with a total above 0, Medium lower than High, and at least one category."
+            Visible: =varRole = "System Administrator" && varCfgErr
+            Width: =900
+            X: =40
+            Y: =488
+      - lblCfgSaved:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(16, 124, 16, 1)
+            Height: =22
+            Size: =9
+            Text: =varCfgSaved
+            Visible: =varRole = "System Administrator" && !varCfgErr && !IsBlank(varCfgSaved)
+            Width: =900
+            X: =40
+            Y: =512
+      - lblCfgExample:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(96, 94, 92, 1)
+            Height: =22
+            Size: =9
+            Text: |-
+              ="Example with the saved values: scores 4, 4, 3, 3, 2 give " & With({p: Round(100 * (varCfg.WeightSA * 3 + varCfg.WeightBP * 3 + varCfg.WeightSV * 2 + varCfg.WeightCX * 2 + varCfg.WeightRR * 3) / (4 * (varCfg.WeightSA + varCfg.WeightBP + varCfg.WeightSV + varCfg.WeightCX + varCfg.WeightRR)), 0)}, p & "/100 (" & If(p >= varCfg.HighThreshold, "High", p >= varCfg.MediumThreshold, "Medium", "Low") & ")")
+            Visible: =varRole = "System Administrator"
+            Width: =900
+            X: =40
+            Y: =540
