@@ -48,7 +48,7 @@ WeightSA, WeightBP, WeightSV, WeightCX, WeightRR, HighThreshold, MediumThreshold
 | Item | `database_schema.sql` | Built app and lists |
 |---|---|---|
 | Stage names | Submitted, Under Triage, Backlog, In Delivery, Completed, Rejected | New Requests, Triaged/Backlog, In Delivery, Completed, Deferred, Rejected, Needs information |
-| Scoring | Sum of five scores, 5 to 25; High >= 20, Medium 14 to 19 | Weighted 0 to 100 (weights in Triage_Settings); High >= 75, Medium 50 to 74 |
+| Scoring | Sum of five scores, 5 to 25, High >= 20, Medium 14 to 19 | Weighted 0 to 100 (weights in Triage_Settings), High >= 75, Medium 50 to 74 |
 | Triage data | Separate Triage_Assessment table | Score columns on Opportunity_Intake |
 | Benefits | Separate Benefits_Log table | Estimated and verified columns on Opportunity_Intake |
 | Data flag | One GDPRFinancialFlag | Two flags: PersonalDataGDPR and FinancialData (needed for DEF-01) |
