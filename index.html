@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSBU AI Foundry — Rolling ROI Governance Dashboard (CW02F06-36)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --slate: #334155;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 20px 32px;
+      border-bottom: 4px solid var(--teal);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 20px; letter-spacing: 0.3px; }
+    header p { font-size: 12.5px; color: #dbeafe; margin-top: 4px; }
+    .header-actions { display: flex; gap: 10px; }
+    .btn {
+      padding: 9px 15px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: #0f766e; }
+    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-outline:hover { background: rgba(255,255,255,0.22); }
+
+    .container { max-width: 1280px; margin: 22px auto; padding: 0 24px; }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-label { font-size: 12px; font-weight: bold; color: var(--slate); text-transform: uppercase; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--slate);
+    }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    select, input[type="text"], input[type="number"] {
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: 8px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-card.green { border-left-color: var(--teal); background: #f0fdfa; }
+    .kpi-title { font-size: 11.5px; font-weight: bold; color: var(--slate); text-transform: uppercase; }
+    .kpi-value { font-size: 28px; font-weight: bold; color: var(--navy); margin: 6px 0; }
+    .kpi-card.green .kpi-value { color: #065f46; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .panel h2 {
+      font-size: 14.5px;
+      color: var(--navy);
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .chart-wrap { position: relative; height: 270px; width: 100%; }
+
+    /* Table */
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: bold;
+    }
+    .badge-verified { background: #ccfbf1; color: #0f766e; }
+    .badge-estimated { background: #dbeafe; color: #1d4ed8; }
+    .num { text-align: right; font-weight: bold; }
+    tfoot td { background: #e2e8f0; font-weight: bold; border-top: 2px solid var(--navy); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      width: 440px;
+      max-width: 92vw;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal h3 { color: var(--navy); margin-bottom: 14px; }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: var(--slate); }
+    .form-row input, .form-row select { width: 100%; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>LSBU AI FOUNDRY — FINANCE &amp; INFRASTRUCTURE PANEL ROLLING ROI DASHBOARD</h1>
+    <p>Team F06 Governance Reporting (Jira CW02F06-36 / AIF-105) &bull; Source: SharePoint <code>Benefits_Log</code> &bull; Benchmark Rate: &pound;25.00/hr</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="exportCSV()">&#11015; Export CSV</button>
+    <button class="btn btn-primary" onclick="openModal()">+ Log New Benefit</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Slicers & Search -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Measurement Stage:</span>
+      <button class="pill active" data-stage="ALL" onclick="setStage('ALL', this)">All Stages</button>
+      <button class="pill" data-stage="Verified" onclick="setStage('Verified', this)">Verified Savings</button>
+      <button class="pill" data-stage="Estimated" onclick="setStage('Estimated', this)">Estimated Savings</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">PID Category:</span>
+      <select id="categoryFilter" onchange="renderDashboard()">
+        <option value="ALL">All Categories</option>
+        <option value="Efficiency">Efficiency</option>
+        <option value="Service">Service</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="Search initiative or ID..." oninput="renderDashboard()" />
+    </div>
+  </div>
+
+  <!-- Executive KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Total Weekly Hours Saved</div>
+      <div class="kpi-value" id="kpiHours">35 hrs/wk</div>
+      <div class="kpi-sub" id="kpiCount">Across 3 Active / Delivered Initiatives</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-title">Rolling Annual Cost Avoidance</div>
+      <div class="kpi-value" id="kpiAnnual">&pound;45,500</div>
+      <div class="kpi-sub">Formula: Weekly Hours &times; 52 wks &times; &pound;25.00/hr</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Verified Savings Share</div>
+      <div class="kpi-value" id="kpiVerified">&pound;19,500 (42.9%)</div>
+      <div class="kpi-sub">Post-Implementation Audit Complete</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Estimated Pipeline Savings</div>
+      <div class="kpi-value" id="kpiEstimated">&pound;26,000 (57.1%)</div>
+      <div class="kpi-sub">Baseline Triage Projection</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+    <div class="panel">
+      <h2>1. Weekly Staff Hours Saved by AI Foundry Initiative</h2>
+      <div class="chart-wrap">
+        <canvas id="hoursChart"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>2. Annualised Cost Avoidance (&pound;25/hr) — Verified vs. Estimated</h2>
+      <div class="chart-wrap">
+        <canvas id="stageChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portfolio Table -->
+  <div class="panel">
+    <div class="table-header">
+      <h2 style="border:none; margin:0; padding:0;">3. SharePoint Benefits_Log Governance Register</h2>
+      <span style="font-size:12px; color:var(--muted);">Live calculated fields: <code>AnnualisedCostAvoidance = WeeklyHoursSaved &times; 52 &times; &pound;25</code></span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>AI Foundry Initiative</th>
+          <th>PID Category</th>
+          <th>Measurement Stage</th>
+          <th style="text-align:right;">Weekly Hrs Saved</th>
+          <th style="text-align:right;">Annual Avoidance (&pound;)</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="text-align:right;">TOTAL FILTERED PORTFOLIO IMPACT</td>
+          <td class="num" id="footHours">35</td>
+          <td class="num" id="footAnnual">&pound;45,500</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<footer>
+  LSBU CSI_6_ICT CW2 &bull; Team F06 Governance &amp; Benefits Realisation Prototype &bull; Student ID: 4333533
+</footer>
+
+<!-- Add New Benefit Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3>Log New AI Foundry Benefit</h3>
+    <div class="form-row">
+      <label>Request ID</label>
+      <input type="text" id="newId" value="AIF-2026-004" />
+    </div>
+    <div class="form-row">
+      <label>Initiative Title</label>
+      <input type="text" id="newTitle" placeholder="e.g., Library Catalogue Auto-Tagging" />
+    </div>
+    <div class="form-row">
+      <label>PID Benefit Category</label>
+      <select id="newCategory">
+        <option value="Efficiency">Efficiency</option>
+        <option value="Service">Service</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Measurement Stage</label>
+      <select id="newStage">
+        <option value="Estimated">Estimated</option>
+        <option value="Verified">Verified</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Weekly Hours Saved</label>
+      <input type="number" id="newHours" value="10" min="1" max="200" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addBenefit()">Add to Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const HOURLY_RATE = 25;
+  const WEEKS_PER_YEAR = 52;
+
+  // Pre-loaded with your exact SharePoint Benefits_Log.csv dataset
+  let benefitsData = [
+    { id: "AIF-2026-001", title: "Automated Finance Invoice Triage", category: "Efficiency", stage: "Estimated", hours: 12 },
+    { id: "AIF-2026-002", title: "Student Enquiry Routing Assistant", category: "Efficiency", stage: "Estimated", hours: 8 },
+    { id: "AIF-2026-003", title: "IT Ticket Auto-Categorisation", category: "Service", stage: "Verified", hours: 15 }
+  ];
+
+  let selectedStage = "ALL";
+  let hoursChartInstance = null;
+  let stageChartInstance = null;
+
+  function setStage(stage, btn) {
+    selectedStage = stage;
+    document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderDashboard();
+  }
+
+  function formatGBP(num) {
+    return "£" + Math.round(num).toLocaleString("en-GB");
+  }
+
+  function renderDashboard() {
+    const catFilter = document.getElementById("categoryFilter").value;
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+    const filtered = benefitsData.filter(item => {
+      const matchStage = selectedStage === "ALL" || item.stage === selectedStage;
+      const matchCat = catFilter === "ALL" || item.category === catFilter;
+      const matchText = item.title.toLowerCase().includes(query) || item.id.toLowerCase().includes(query);
+      return matchStage && matchCat && matchText;
+    });
+
+    const totalHours = filtered.reduce((sum, r) => sum + r.hours, 0);
+    const totalAnnual = totalHours * WEEKS_PER_YEAR * HOURLY_RATE;
+
+    const verifiedAnnual = filtered
+      .filter(r => r.stage === "Verified")
+      .reduce((sum, r) => sum + r.hours * WEEKS_PER_YEAR * HOURLY_RATE, 0);
+
+    const estimatedAnnual = filtered
+      .filter(r => r.stage === "Estimated")
+      .reduce((sum, r) => sum + r.hours * WEEKS_PER_YEAR * HOURLY_RATE, 0);
+
+    const verPct = totalAnnual > 0 ? ((verifiedAnnual / totalAnnual) * 100).toFixed(1) : "0.0";
+    const estPct = totalAnnual > 0 ? ((estimatedAnnual / totalAnnual) * 100).toFixed(1) : "0.0";
+
+    // Update KPI Cards
+    document.getElementById("kpiHours").textContent = `${totalHours} hrs/wk`;
+    document.getElementById("kpiCount").textContent = `Across ${filtered.length} Active / Delivered Initiative${filtered.length === 1 ? "" : "s"}`;
+    document.getElementById("kpiAnnual").textContent = formatGBP(totalAnnual);
+    document.getElementById("kpiVerified").textContent = `${formatGBP(verifiedAnnual)} (${verPct}%)`;
+    document.getElementById("kpiEstimated").textContent = `${formatGBP(estimatedAnnual)} (${estPct}%)`;
+
+    // Update Table
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+    filtered.forEach(item => {
+      const annual = item.hours * WEEKS_PER_YEAR * HOURLY_RATE;
+      const badgeClass = item.stage === "Verified" ? "badge-verified" : "badge-estimated";
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${item.id}</strong></td>
+          <td>${item.title}</td>
+          <td>${item.category}</td>
+          <td><span class="badge ${badgeClass}">${item.stage}</span></td>
+          <td class="num">${item.hours}</td>
+          <td class="num">${formatGBP(annual)}</td>
+        </tr>
+      `;
+    });
+
+    document.getElementById("footHours").textContent = totalHours;
+    document.getElementById("footAnnual").textContent = formatGBP(totalAnnual);
+
+    updateCharts(filtered, verifiedAnnual, estimatedAnnual, totalAnnual);
+  }
+
+  function updateCharts(filtered, verifiedAnnual, estimatedAnnual, totalAnnual) {
+    const ctx1 = document.getElementById("hoursChart").getContext("2d");
+    const ctx2 = document.getElementById("stageChart").getContext("2d");
+
+    if (hoursChartInstance) hoursChartInstance.destroy();
+    if (stageChartInstance) stageChartInstance.destroy();
+
+    hoursChartInstance = new Chart(ctx1, {
+      type: "bar",
+      data: {
+        labels: filtered.map(r => r.title),
+        datasets: [{
+          label: "Weekly Hours Saved (hrs/wk)",
+          data: filtered.map(r => r.hours),
+          backgroundColor: filtered.map(r => r.stage === "Verified" ? "#0d9488" : "#2563eb"),
+          borderRadius: 5,
+          barPercentage: 0.55
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: "Hours / Week" } }
+        }
+      }
+    });
+
+    stageChartInstance = new Chart(ctx2, {
+      type: "bar",
+      data: {
+        labels: ["Verified Savings", "Estimated Savings", "Total Rolling ROI"],
+        datasets: [{
+          label: "Annual Cost Avoidance (£)",
+          data: [verifiedAnnual, estimatedAnnual, totalAnnual],
+          backgroundColor: ["#0d9488", "#2563eb", "#1e3a8a"],
+          borderRadius: 5,
+          barPercentage: 0.5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { callback: val => "£" + val.toLocaleString("en-GB") },
+            title: { display: true, text: "Annual Savings (£ GBP)" }
+          }
+        }
+      }
+    });
+  }
+
+  function openModal() { document.getElementById("modalBackdrop").classList.add("open"); }
+  function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+  function addBenefit() {
+    const id = document.getElementById("newId").value.trim() || `AIF-2026-00${benefitsData.length + 1}`;
+    const title = document.getElementById("newTitle").value.trim();
+    const category = document.getElementById("newCategory").value;
+    const stage = document.getElementById("newStage").value;
+    const hours = parseFloat(document.getElementById("newHours").value);
+
+    if (!title || isNaN(hours) || hours <= 0) {
+      alert("Please enter a valid initiative title and weekly hours saved.");
+      return;
+    }
+
+    benefitsData.push({ id, title, category, stage, hours });
+    document.getElementById("newTitle").value = "";
+    document.getElementById("newId").value = `AIF-2026-00${benefitsData.length + 1}`;
+    closeModal();
+    renderDashboard();
+  }
+
+  function exportCSV() {
+    let csv = "RequestID,Title,BenefitCategory,MeasurementStage,WeeklyHoursSaved,AnnualisedCostAvoidance_GBP\n";
+    benefitsData.forEach(r => {
+      csv += `${r.id},"${r.title}",${r.category},${r.stage},${r.hours},${r.hours * WEEKS_PER_YEAR * HOURLY_RATE}\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Benefits_Log_Governance_Export.csv";
+    link.click();
+  }
+
+  renderDashboard();
+</script>
+</body>
+</html>
